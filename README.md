@@ -17,3 +17,7 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
 # Geliştirme Adımları
 
 - [x] Adım 1: Spring Boot proje iskeleti
+  - Spring Boot projesi oluşturuldu, ana sayfa ve H2 veritabanı ayarlandı.
+- [x] Adım 2: Kullanıcı entity ve repository
+  - Kullanıcı tablosu (users) ve roller eklendi: ADMIN, PERSONEL, MUSTERI.
+  - Kullanıcı işlemleri için UserRepository yazıldı.
