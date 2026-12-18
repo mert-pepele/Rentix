@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Yap - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container small">
+    <h1>Giriş Yap</h1>
+
+    <div th:if="${param.error}" class="alert error" id="login-error">
+        Kullanıcı adı veya şifre hatalı.
+    </div>
+    <div th:if="${param.logout}" class="alert success" id="logout-message">
+        Çıkış yapıldı.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <label for="username">Kullanıcı Adı</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Şifre</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit" id="login-button">Giriş Yap</button>
+    </form>
+</div>
+</body>
+</html>

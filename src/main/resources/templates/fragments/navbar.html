@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="navbar" class="navbar">
+    <a th:href="@{/}" class="brand">Rentix</a>
+    <div class="nav-right" sec:authorize="isAuthenticated()">
+        <a th:href="@{/panel}" id="panel-link">Panel</a>
+        <span>Hoş geldin, <b id="current-user" sec:authentication="name"></b></span>
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" id="logout-button">Çıkış Yap</button>
+        </form>
+    </div>
+    <div class="nav-right" sec:authorize="!isAuthenticated()">
+        <a th:href="@{/login}" id="login-link">Giriş Yap</a>
+    </div>
+</nav>
+</body>
+</html>

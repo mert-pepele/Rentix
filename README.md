@@ -21,3 +21,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
 - [x] Adım 2: Kullanıcı entity ve repository
   - Kullanıcı tablosu (users) ve roller eklendi: ADMIN, PERSONEL, MUSTERI.
   - Kullanıcı işlemleri için UserRepository yazıldı.
+- [x] Adım 3: Giriş sistemi ve roller
+  - Spring Security ile giriş ve çıkış eklendi, şifreler BCrypt ile saklanıyor.
+  - Rol bazlı yetkilendirme eklendi: /admin sadece ADMIN, /personel ADMIN ve PERSONEL, /musteri sadece MUSTERI.
+  - Uygulama ilk açılışta 3 örnek kullanıcı oluşturuyor (admin, personel, musteri).
+  - Yetkisiz erişimde "Erişim Yok" sayfası gösteriliyor.

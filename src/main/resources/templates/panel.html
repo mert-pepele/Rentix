@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Panel</h1>
+    <p>Rolün: <b id="user-role" sec:authentication="principal.authorities"></b></p>
+
+    <ul class="menu">
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin}" id="admin-link">Admin Paneli</a>
+        </li>
+        <li sec:authorize="hasAnyRole('ADMIN', 'PERSONEL')">
+            <a th:href="@{/personel}" id="personel-link">Personel Paneli</a>
+        </li>
+        <li sec:authorize="hasRole('MUSTERI')">
+            <a th:href="@{/musteri}" id="musteri-link">Müşteri Paneli</a>
+        </li>
+    </ul>
+</div>
+</body>
+</html>
