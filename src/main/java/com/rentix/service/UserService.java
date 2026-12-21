@@ -4,11 +4,13 @@ import com.rentix.dto.RegisterForm;
 import com.rentix.model.Role;
 import com.rentix.model.User;
 import com.rentix.repository.UserRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -64,6 +66,53 @@ public class UserService {
                 Role.MUSTERI
         );
 
+        return userRepository.save(user);
+    }
+
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı: " + username));
+    }
+
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Kullanıcı bulunamadı: " + id));
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll(Sort.by("id"));
+    }
+
+    public User updateProfile(String username, String fullName, String email) {
+        if (isBlank(fullName)) {
+            throw new IllegalArgumentException("Ad soyad boş olamaz.");
+        }
+
+        User user = findByUsername(username);
+        user.setFullName(fullName.trim());
+        user.setEmail(email);
+        return userRepository.save(user);
+    }
+
+    public User changeRole(Long userId, Role newRole, String currentUsername) {
+        User user = findById(userId);
+
+        if (user.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException("Kendi rolünüzü değiştiremezsiniz.");
+        }
+
+        user.setRole(newRole);
+        return userRepository.save(user);
+    }
+
+    public User toggleActive(Long userId, String currentUsername) {
+        User user = findById(userId);
+
+        if (user.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException("Kendi hesabınızı donduramazsınız.");
+        }
+
+        user.setActive(!user.isActive());
         return userRepository.save(user);
     }
 

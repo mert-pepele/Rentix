@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Kullanıcı Yönetimi - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Kullanıcı Yönetimi</h1>
+
+    <div th:if="${success}" class="alert success" id="users-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" id="users-error" th:text="${error}"></div>
+
+    <table class="table" id="users-table">
+        <tr>
+            <th>ID</th>
+            <th>Kullanıcı Adı</th>
+            <th>Ad Soyad</th>
+            <th>Rol</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+        </tr>
+        <tr th:each="u : ${users}" th:id="'user-row-' + ${u.id}">
+            <td th:text="${u.id}"></td>
+            <td th:text="${u.username}"></td>
+            <td th:text="${u.fullName}"></td>
+            <td>
+                <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline-form">
+                    <select name="role" th:id="'role-select-' + ${u.id}">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                th:selected="${r == u.role}"></option>
+                    </select>
+                    <button type="submit" th:id="'role-button-' + ${u.id}">Değiştir</button>
+                </form>
+            </td>
+            <td th:text="${u.active} ? 'Aktif' : 'Donduruldu'" th:id="'user-status-' + ${u.id}"></td>
+            <td>
+                <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="inline-form">
+                    <button type="submit" th:id="'toggle-button-' + ${u.id}"
+                            th:text="${u.active} ? 'Dondur' : 'Aktif Et'"></button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

@@ -30,4 +30,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Yeni müşteriler için kayıt sayfası eklendi.
   - Kayıt kuralları: kullanıcı adı benzersiz, şifre en az 6 karakter, en az 21 yaş, ehliyet en az 2 yıllık.
   - Kayıt olan kullanıcıya otomatik olarak MUSTERI rolü veriliyor.
+- [x] Adım 5: Profil ve kullanıcı yönetimi
+  - Kullanıcılar profil sayfasından bilgilerini görüp ad soyad ve e-postalarını güncelleyebiliyor.
+  - Admin, kullanıcıları listeleyip rollerini değiştirebiliyor ve hesaplarını dondurup açabiliyor.
+  - Admin kendi rolünü değiştiremiyor ve kendi hesabını donduramıyor.
+  - Kullanıcı modülü tamamlandı (giriş/çıkış, kayıt, rol bazlı yetki, profil, kullanıcı yönetimi).
 
