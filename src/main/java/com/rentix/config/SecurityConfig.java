@@ -14,7 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/css/**", "/error", "/h2-console/**").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/araclar", "/css/**", "/error", "/h2-console/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/personel/**").hasAnyRole("ADMIN", "PERSONEL")
                         .requestMatchers("/musteri/**").hasRole("MUSTERI")

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Araçlar - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Araçlar</h1>
+
+    <p th:if="${#lists.isEmpty(cars)}" id="no-cars">Henüz araç yok.</p>
+
+    <table class="table" id="cars-table" th:unless="${#lists.isEmpty(cars)}">
+        <tr>
+            <th>Marka</th>
+            <th>Model</th>
+            <th>Yıl</th>
+            <th>Kategori</th>
+            <th>Vites</th>
+            <th>Yakıt</th>
+            <th>Günlük Fiyat</th>
+            <th>Durum</th>
+        </tr>
+        <tr th:each="c : ${cars}" th:id="'car-row-' + ${c.id}">
+            <td th:text="${c.brand}"></td>
+            <td th:text="${c.model}"></td>
+            <td th:text="${c.modelYear}"></td>
+            <td th:text="${c.category}"></td>
+            <td th:text="${c.transmission}"></td>
+            <td th:text="${c.fuelType}"></td>
+            <td th:text="${#numbers.formatDecimal(c.dailyPrice, 1, 2)} + ' TL'"></td>
+            <td>
+                <span th:text="${c.status}"
+                      th:class="${c.status.name() == 'MUSAIT'} ? 'badge green' : 'badge red'"></span>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

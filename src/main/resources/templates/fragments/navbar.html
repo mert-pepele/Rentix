@@ -3,8 +3,11 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <nav th:fragment="navbar" class="navbar">
-    <a th:href="@{/}" class="brand">Rentix</a>
-        <div class="nav-right" sec:authorize="isAuthenticated()">
+    <div class="nav-left">
+        <a th:href="@{/}" class="brand">Rentix</a>
+        <a th:href="@{/araclar}" id="cars-link">Araçlar</a>
+    </div>
+    <div class="nav-right" sec:authorize="isAuthenticated()">
         <a th:href="@{/panel}" id="panel-link">Panel</a>
         <a th:href="@{/profil}" id="profile-link">Profilim</a>
         <span>Hoş geldin, <b id="current-user" sec:authentication="name"></b></span>

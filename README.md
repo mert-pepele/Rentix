@@ -35,4 +35,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Admin, kullanıcıları listeleyip rollerini değiştirebiliyor ve hesaplarını dondurup açabiliyor.
   - Admin kendi rolünü değiştiremiyor ve kendi hesabını donduramıyor.
   - Kullanıcı modülü tamamlandı (giriş/çıkış, kayıt, rol bazlı yetki, profil, kullanıcı yönetimi).
+- [x] Adım 6: Araç tablosu ve araç listeleme
+  - Araç tablosu (cars) eklendi: marka, model, yıl, plaka, kategori, vites, yakıt, günlük fiyat, kilometre, durum.
+  - Kategori, vites, yakıt ve durum alanları için enum'lar tanımlandı.
+  - Uygulama ilk açılışta 6 örnek araç ekliyor.
+  - Herkese açık araç listeleme sayfası eklendi (/araclar).
 
