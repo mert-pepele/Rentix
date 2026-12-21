@@ -16,6 +16,9 @@
     <div th:if="${param.logout}" class="alert success" id="logout-message">
         Çıkış yapıldı.
     </div>
+    <div th:if="${param.registered}" class="alert success" id="register-success">
+        Kayıt başarılı. Şimdi giriş yapabilirsiniz.
+    </div>
 
     <form th:action="@{/login}" method="post">
         <label for="username">Kullanıcı Adı</label>
@@ -26,6 +29,8 @@
 
         <button type="submit" id="login-button">Giriş Yap</button>
     </form>
+
+    <p>Hesabın yok mu? <a th:href="@{/register}" id="register-link">Kayıt ol</a></p>
 </div>
 </body>
 </html>

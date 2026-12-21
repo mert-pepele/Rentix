@@ -26,3 +26,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Rol bazlı yetkilendirme eklendi: /admin sadece ADMIN, /personel ADMIN ve PERSONEL, /musteri sadece MUSTERI.
   - Uygulama ilk açılışta 3 örnek kullanıcı oluşturuyor (admin, personel, musteri).
   - Yetkisiz erişimde "Erişim Yok" sayfası gösteriliyor.
+- [x] Adım 4: Kayıt ol sayfası
+  - Yeni müşteriler için kayıt sayfası eklendi.
+  - Kayıt kuralları: kullanıcı adı benzersiz, şifre en az 6 karakter, en az 21 yaş, ehliyet en az 2 yıllık.
+  - Kayıt olan kullanıcıya otomatik olarak MUSTERI rolü veriliyor.
+
