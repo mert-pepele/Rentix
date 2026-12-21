@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Araç Yönetimi - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Araç Yönetimi</h1>
+
+    <div th:if="${success}" class="alert success" id="cars-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" id="cars-error" th:text="${error}"></div>
+
+    <a th:href="@{/admin/cars/new}" id="new-car-link" class="button-link">+ Yeni Araç</a>
+
+    <table class="table" id="admin-cars-table">
+        <tr>
+            <th>ID</th>
+            <th>Plaka</th>
+            <th>Marka / Model</th>
+            <th>Kategori</th>
+            <th>Günlük Fiyat</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+        </tr>
+        <tr th:each="c : ${cars}" th:id="'admin-car-row-' + ${c.id}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.plate}"></td>
+            <td th:text="${c.brand} + ' ' + ${c.model}"></td>
+            <td th:text="${c.category}"></td>
+            <td th:text="${#numbers.formatDecimal(c.dailyPrice, 1, 2)} + ' TL'"></td>
+            <td th:text="${c.status}"></td>
+            <td>
+                <a th:href="@{/admin/cars/{id}/edit(id=${c.id})}" th:id="'edit-car-' + ${c.id}">Düzenle</a>
+                <form th:action="@{/admin/cars/{id}/delete(id=${c.id})}" method="post" class="inline-form">
+                    <button type="submit" th:id="'delete-car-' + ${c.id}" class="danger"
+                            onclick="return confirm('Bu araç silinsin mi?')">Sil</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Araç Formu - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container small">
+    <h1 id="page-title" th:text="${car.id == null} ? 'Yeni Araç' : 'Araç Düzenle'"></h1>
+
+    <div th:if="${error}" class="alert error" id="car-form-error" th:text="${error}"></div>
+
+    <form th:action="${car.id == null} ? @{/admin/cars} : @{/admin/cars/{id}(id=${car.id})}"
+          th:object="${car}" method="post">
+
+        <label for="brand">Marka</label>
+        <input type="text" id="brand" th:field="*{brand}" required>
+
+        <label for="model">Model</label>
+        <input type="text" id="model" th:field="*{model}" required>
+
+        <label for="modelYear">Model Yılı</label>
+        <input type="number" id="modelYear" th:field="*{modelYear}" required>
+
+        <label for="plate">Plaka</label>
+        <input type="text" id="plate" th:field="*{plate}" required>
+
+        <label for="category">Kategori</label>
+        <select id="category" th:field="*{category}">
+            <option th:each="x : ${categories}" th:value="${x}" th:text="${x}"></option>
+        </select>
+
+        <label for="transmission">Vites</label>
+        <select id="transmission" th:field="*{transmission}">
+            <option th:each="x : ${transmissions}" th:value="${x}" th:text="${x}"></option>
+        </select>
+
+        <label for="fuelType">Yakıt</label>
+        <select id="fuelType" th:field="*{fuelType}">
+            <option th:each="x : ${fuelTypes}" th:value="${x}" th:text="${x}"></option>
+        </select>
+
+        <label for="dailyPrice">Günlük Fiyat (TL)</label>
+        <input type="number" step="0.01" id="dailyPrice" th:field="*{dailyPrice}" required>
+
+        <label for="mileage">Kilometre</label>
+        <input type="number" id="mileage" th:field="*{mileage}" required>
+
+        <label for="status">Durum</label>
+        <select id="status" th:field="*{status}">
+            <option th:each="x : ${statuses}" th:value="${x}" th:text="${x}"></option>
+        </select>
+
+        <button type="submit" id="save-car-button">Kaydet</button>
+    </form>
+
+    <p><a th:href="@{/admin/cars}">Listeye dön</a></p>
+</div>
+</body>
+</html>

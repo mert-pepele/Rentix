@@ -40,4 +40,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Kategori, vites, yakıt ve durum alanları için enum'lar tanımlandı.
   - Uygulama ilk açılışta 6 örnek araç ekliyor.
   - Herkese açık araç listeleme sayfası eklendi (/araclar).
+- [x] Adım 7: Admin araç yönetimi
+  - Admin için araç ekleme, düzenleme ve silme ekranları eklendi (/admin/cars).
+  - Kurallar: plaka benzersiz, model yılı 2000 ile gelecek yıl arası, günlük fiyat 0'dan büyük, kilometre negatif olamaz.
+  - Kirada olan araç silinemiyor.
 
