@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Araç Detayı - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title" th:text="${car.brand} + ' ' + ${car.model}"></h1>
+
+    <table class="table" id="car-info">
+        <tr><th>Yıl</th><td th:text="${car.modelYear}"></td></tr>
+        <tr><th>Kategori</th><td th:text="${car.category}"></td></tr>
+        <tr><th>Vites</th><td th:text="${car.transmission}"></td></tr>
+        <tr><th>Yakıt</th><td th:text="${car.fuelType}"></td></tr>
+        <tr><th>Kilometre</th><td th:text="${car.mileage}"></td></tr>
+        <tr>
+            <th>Günlük Fiyat</th>
+            <td id="car-daily-price" th:text="${#numbers.formatDecimal(car.dailyPrice, 1, 2)} + ' TL'"></td>
+        </tr>
+        <tr>
+            <th>Durum</th>
+            <td>
+                <span id="car-status" th:text="${car.status}"
+                      th:class="${car.status.name() == 'MUSAIT'} ? 'badge green' : 'badge red'"></span>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Fiyat Hesapla</h2>
+
+    <form th:action="@{/araclar/{id}(id=${car.id})}" method="get" id="price-form">
+        <label for="startDate">Alış Tarihi</label>
+        <input type="date" id="startDate" name="startDate" th:value="${startDate}">
+
+        <label for="endDate">Teslim Tarihi</label>
+        <input type="date" id="endDate" name="endDate" th:value="${endDate}">
+
+        <div class="checkbox-field">
+            <label>
+                <input type="checkbox" id="fullInsurance" name="fullInsurance" value="true"
+                       th:checked="${fullInsurance}">
+                Tam sigorta (günlük 250 TL)
+            </label>
+            <label>
+                <input type="checkbox" id="childSeat" name="childSeat" value="true"
+                       th:checked="${childSeat}">
+                Çocuk koltuğu (günlük 100 TL)
+            </label>
+        </div>
+
+        <button type="submit" id="calculate-button">Hesapla</button>
+    </form>
+
+    <div th:if="${error}" class="alert error" id="price-error" th:text="${error}"></div>
+
+    <table class="table" id="price-table" th:if="${price}">
+        <tr><th>Gün Sayısı</th><td id="price-days" th:text="${price.days}"></td></tr>
+        <tr>
+            <th>Temel Fiyat</th>
+            <td id="price-base" th:text="${#numbers.formatDecimal(price.basePrice, 1, 2)} + ' TL'"></td>
+        </tr>
+        <tr>
+            <th>İndirim</th>
+            <td id="price-discount"
+                th:text="'-' + ${#numbers.formatDecimal(price.discountAmount, 1, 2)} + ' TL (%' + ${#numbers.formatInteger(price.discountRate * 100, 1)} + ')'"></td>
+        </tr>
+        <tr>
+            <th>Ekstralar</th>
+            <td id="price-extras" th:text="${#numbers.formatDecimal(price.extrasPrice, 1, 2)} + ' TL'"></td>
+        </tr>
+        <tr>
+            <th>Toplam</th>
+            <td id="price-total"><b th:text="${#numbers.formatDecimal(price.totalPrice, 1, 2)} + ' TL'"></b></td>
+        </tr>
+    </table>
+
+    <p><a th:href="@{/araclar}">Araç listesine dön</a></p>
+</div>
+</body>
+</html>

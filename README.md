@@ -48,4 +48,11 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Araç listesine filtre formu eklendi: marka/model arama, kategori, vites, yakıt, fiyat aralığı, sadece müsait araçlar.
   - Hatalı fiyat aralığında (negatif fiyat ya da en düşük > en yüksek) uyarı gösteriliyor.
   - Araç modülü tamamlandı (listeleme, ekleme, düzenleme, silme, arama/filtreleme).
+- [x] Adım 9: Rezervasyon tablosu ve fiyat hesaplama
+  - Rezervasyon tablosu (reservations) ve durumları eklendi: REZERVE, AKTIF, TAMAMLANDI, IPTAL.
+  - Fiyat hesaplama sınıfı (PriceCalculator) yazıldı:
+    - Gün sayısı en az 1, en fazla 30.
+    - 7-13 gün %10, 14+ gün %15 indirim.
+    - Tam sigorta günlük 250 TL, çocuk koltuğu günlük 100 TL.
+  - Araç detay sayfası eklendi, seçilen tarih ve ekstralara göre fiyat dökümü gösteriliyor.
   

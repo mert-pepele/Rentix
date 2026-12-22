@@ -70,6 +70,7 @@
             <th>Yakıt</th>
             <th>Günlük Fiyat</th>
             <th>Durum</th>
+            <th></th>
         </tr>
         <tr th:each="c : ${cars}" th:id="'car-row-' + ${c.id}">
             <td th:text="${c.brand}"></td>
@@ -83,6 +84,7 @@
                 <span th:text="${c.status}"
                       th:class="${c.status.name() == 'MUSAIT'} ? 'badge green' : 'badge red'"></span>
             </td>
+            <td><a th:href="@{/araclar/{id}(id=${c.id})}" th:id="'car-detail-' + ${c.id}">Detay</a></td>
         </tr>
     </table>
 </div>
