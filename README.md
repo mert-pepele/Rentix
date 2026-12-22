@@ -44,4 +44,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Admin için araç ekleme, düzenleme ve silme ekranları eklendi (/admin/cars).
   - Kurallar: plaka benzersiz, model yılı 2000 ile gelecek yıl arası, günlük fiyat 0'dan büyük, kilometre negatif olamaz.
   - Kirada olan araç silinemiyor.
-
+- [x] Adım 8: Araç arama ve filtreleme
+  - Araç listesine filtre formu eklendi: marka/model arama, kategori, vites, yakıt, fiyat aralığı, sadece müsait araçlar.
+  - Hatalı fiyat aralığında (negatif fiyat ya da en düşük > en yüksek) uyarı gösteriliyor.
+  - Araç modülü tamamlandı (listeleme, ekleme, düzenleme, silme, arama/filtreleme).
+  

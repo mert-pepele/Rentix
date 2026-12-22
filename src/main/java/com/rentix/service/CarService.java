@@ -1,5 +1,6 @@
 package com.rentix.service;
 
+import com.rentix.dto.CarSearchCriteria;
 import com.rentix.model.Car;
 import com.rentix.model.CarStatus;
 import com.rentix.repository.CarRepository;
@@ -28,6 +29,29 @@ public class CarService {
     public Car findById(Long id) {
         return carRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Araç bulunamadı: " + id));
+    }
+
+    public List<Car> search(CarSearchCriteria criteria) {
+        Double minPrice = criteria.getMinPrice();
+        Double maxPrice = criteria.getMaxPrice();
+
+        if ((minPrice != null && minPrice < 0) || (maxPrice != null && maxPrice < 0)) {
+            throw new IllegalArgumentException("Fiyat negatif olamaz.");
+        }
+
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new IllegalArgumentException("En düşük fiyat en yüksek fiyattan büyük olamaz.");
+        }
+
+        return findAll().stream()
+                .filter(car -> matchesKeyword(car, criteria.getKeyword()))
+                .filter(car -> criteria.getCategory() == null || car.getCategory() == criteria.getCategory())
+                .filter(car -> criteria.getTransmission() == null || car.getTransmission() == criteria.getTransmission())
+                .filter(car -> criteria.getFuelType() == null || car.getFuelType() == criteria.getFuelType())
+                .filter(car -> minPrice == null || car.getDailyPrice() >= minPrice)
+                .filter(car -> maxPrice == null || car.getDailyPrice() <= maxPrice)
+                .filter(car -> !criteria.isOnlyAvailable() || car.getStatus() == CarStatus.MUSAIT)
+                .toList();
     }
 
     public Car create(Car car) {
@@ -81,6 +105,16 @@ public class CarService {
         }
 
         carRepository.delete(car);
+    }
+
+    private boolean matchesKeyword(Car car, String keyword) {
+        if (isBlank(keyword)) {
+            return true;
+        }
+
+        String text = keyword.trim().toLowerCase(Locale.ROOT);
+        return car.getBrand().toLowerCase(Locale.ROOT).contains(text)
+                || car.getModel().toLowerCase(Locale.ROOT).contains(text);
     }
 
     private void validate(Car car) {

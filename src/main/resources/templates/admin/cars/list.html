@@ -2,42 +2,86 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Araç Yönetimi - Rentix</title>
+    <title>Araçlar - Rentix</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <div class="container">
-    <h1 id="page-title">Araç Yönetimi</h1>
+    <h1 id="page-title">Araçlar</h1>
 
-    <div th:if="${success}" class="alert success" id="cars-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert error" id="cars-error" th:text="${error}"></div>
+    <form th:action="@{/araclar}" th:object="${criteria}" method="get" class="filter-form" id="filter-form">
+        <div>
+            <label for="keyword">Marka / Model</label>
+            <input type="text" id="keyword" th:field="*{keyword}" placeholder="örn. Toyota">
+        </div>
+        <div>
+            <label for="category">Kategori</label>
+            <select id="category" th:field="*{category}">
+                <option value="">Hepsi</option>
+                <option th:each="x : ${categories}" th:value="${x}" th:text="${x}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="transmission">Vites</label>
+            <select id="transmission" th:field="*{transmission}">
+                <option value="">Hepsi</option>
+                <option th:each="x : ${transmissions}" th:value="${x}" th:text="${x}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="fuelType">Yakıt</label>
+            <select id="fuelType" th:field="*{fuelType}">
+                <option value="">Hepsi</option>
+                <option th:each="x : ${fuelTypes}" th:value="${x}" th:text="${x}"></option>
+            </select>
+        </div>
+        <div>
+            <label for="minPrice">En Düşük Fiyat</label>
+            <input type="number" step="0.01" id="minPrice" th:field="*{minPrice}">
+        </div>
+        <div>
+            <label for="maxPrice">En Yüksek Fiyat</label>
+            <input type="number" step="0.01" id="maxPrice" th:field="*{maxPrice}">
+        </div>
+        <div class="checkbox-field">
+            <label>
+                <input type="checkbox" id="onlyAvailable" th:field="*{onlyAvailable}">
+                Sadece müsait araçlar
+            </label>
+        </div>
+        <div class="filter-buttons">
+            <button type="submit" id="filter-button">Filtrele</button>
+            <a th:href="@{/araclar}" id="clear-filter-link">Temizle</a>
+        </div>
+    </form>
 
-    <a th:href="@{/admin/cars/new}" id="new-car-link" class="button-link">+ Yeni Araç</a>
+    <div th:if="${error}" class="alert error" id="filter-error" th:text="${error}"></div>
 
-    <table class="table" id="admin-cars-table">
+    <p id="result-count" th:text="${#lists.size(cars)} + ' araç bulundu'"></p>
+
+    <table class="table" id="cars-table" th:unless="${#lists.isEmpty(cars)}">
         <tr>
-            <th>ID</th>
-            <th>Plaka</th>
-            <th>Marka / Model</th>
+            <th>Marka</th>
+            <th>Model</th>
+            <th>Yıl</th>
             <th>Kategori</th>
+            <th>Vites</th>
+            <th>Yakıt</th>
             <th>Günlük Fiyat</th>
             <th>Durum</th>
-            <th>İşlem</th>
         </tr>
-        <tr th:each="c : ${cars}" th:id="'admin-car-row-' + ${c.id}">
-            <td th:text="${c.id}"></td>
-            <td th:text="${c.plate}"></td>
-            <td th:text="${c.brand} + ' ' + ${c.model}"></td>
+        <tr th:each="c : ${cars}" th:id="'car-row-' + ${c.id}">
+            <td th:text="${c.brand}"></td>
+            <td th:text="${c.model}"></td>
+            <td th:text="${c.modelYear}"></td>
             <td th:text="${c.category}"></td>
+            <td th:text="${c.transmission}"></td>
+            <td th:text="${c.fuelType}"></td>
             <td th:text="${#numbers.formatDecimal(c.dailyPrice, 1, 2)} + ' TL'"></td>
-            <td th:text="${c.status}"></td>
             <td>
-                <a th:href="@{/admin/cars/{id}/edit(id=${c.id})}" th:id="'edit-car-' + ${c.id}">Düzenle</a>
-                <form th:action="@{/admin/cars/{id}/delete(id=${c.id})}" method="post" class="inline-form">
-                    <button type="submit" th:id="'delete-car-' + ${c.id}" class="danger"
-                            onclick="return confirm('Bu araç silinsin mi?')">Sil</button>
-                </form>
+                <span th:text="${c.status}"
+                      th:class="${c.status.name() == 'MUSAIT'} ? 'badge green' : 'badge red'"></span>
             </td>
         </tr>
     </table>

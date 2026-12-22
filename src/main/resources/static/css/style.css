@@ -156,3 +156,32 @@ button {
 button.danger {
     background: #c0392b;
 }
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #f8f9f9;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.filter-form label {
+    margin-top: 0;
+}
+
+.checkbox-field input {
+    width: auto;
+    margin-right: 5px;
+}
+
+.filter-buttons {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.filter-buttons button {
+    margin-top: 0;
+}
