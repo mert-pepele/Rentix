@@ -4,6 +4,7 @@ import com.rentix.dto.CarSearchCriteria;
 import com.rentix.model.Car;
 import com.rentix.model.CarStatus;
 import com.rentix.repository.CarRepository;
+import com.rentix.repository.ReservationRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -17,9 +18,11 @@ public class CarService {
     public static final int MIN_YEAR = 2000;
 
     private final CarRepository carRepository;
+    private final ReservationRepository reservationRepository;
 
-    public CarService(CarRepository carRepository) {
+    public CarService(CarRepository carRepository, ReservationRepository reservationRepository) {
         this.carRepository = carRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<Car> findAll() {
@@ -102,6 +105,10 @@ public class CarService {
 
         if (car.getStatus() == CarStatus.KIRADA) {
             throw new IllegalArgumentException("Kirada olan bir araç silinemez.");
+        }
+
+        if (reservationRepository.existsByCarId(id)) {
+            throw new IllegalArgumentException("Rezervasyonu olan bir araç silinemez.");
         }
 
         carRepository.delete(car);

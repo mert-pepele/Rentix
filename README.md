@@ -55,4 +55,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
     - 7-13 gün %10, 14+ gün %15 indirim.
     - Tam sigorta günlük 250 TL, çocuk koltuğu günlük 100 TL.
   - Araç detay sayfası eklendi, seçilen tarih ve ekstralara göre fiyat dökümü gösteriliyor.
-  
+- [x] Adım 10: Rezervasyon oluşturma ve tarih çakışma kontrolü
+  - Müşteriler araç detay sayfasından rezervasyon yapabiliyor.
+  - Aynı araç çakışan tarihlere iki kez kiralanamıyor (bitiş günü yeni rezervasyonun başlangıcı olabilir).
+  - Bakımdaki araç kiralanamıyor, geçmiş tarihe rezervasyon yapılamıyor, sadece MUSTERI rolü rezervasyon yapabiliyor.
+  - Araç detay sayfasında aracın dolu tarihleri gösteriliyor.
+  - Rezervasyonu olan araç silinemiyor.

@@ -7,6 +7,7 @@ import com.rentix.model.FuelType;
 import com.rentix.model.Transmission;
 import com.rentix.service.CarService;
 import com.rentix.service.PriceCalculator;
+import com.rentix.service.ReservationService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,10 +24,13 @@ public class CarController {
 
     private final CarService carService;
     private final PriceCalculator priceCalculator;
+    private final ReservationService reservationService;
 
-    public CarController(CarService carService, PriceCalculator priceCalculator) {
+    public CarController(CarService carService, PriceCalculator priceCalculator,
+                         ReservationService reservationService) {
         this.carService = carService;
         this.priceCalculator = priceCalculator;
+        this.reservationService = reservationService;
     }
 
     @GetMapping("/araclar")
@@ -59,6 +63,7 @@ public class CarController {
         model.addAttribute("endDate", endDate);
         model.addAttribute("fullInsurance", fullInsurance);
         model.addAttribute("childSeat", childSeat);
+        model.addAttribute("busyReservations", reservationService.findActiveByCar(id));
 
         if (startDate != null || endDate != null) {
             try {

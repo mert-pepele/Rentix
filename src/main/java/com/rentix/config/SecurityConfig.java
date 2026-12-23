@@ -17,7 +17,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/login", "/register", "/araclar/**", "/css/**", "/error", "/h2-console/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/personel/**").hasAnyRole("ADMIN", "PERSONEL")
-                        .requestMatchers("/musteri/**").hasRole("MUSTERI")
+                        .requestMatchers("/musteri/**", "/rezervasyon/**").hasRole("MUSTERI")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
