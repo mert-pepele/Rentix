@@ -61,3 +61,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Bakımdaki araç kiralanamıyor, geçmiş tarihe rezervasyon yapılamıyor, sadece MUSTERI rolü rezervasyon yapabiliyor.
   - Araç detay sayfasında aracın dolu tarihleri gösteriliyor.
   - Rezervasyonu olan araç silinemiyor.
+- [x] Adım 11: Rezervasyonlarım ve iptal
+  - Müşteriler kendi rezervasyonlarını listeleyebiliyor (/rezervasyon/listem).
+  - İptal politikası: başlangıca 2+ gün varsa tam iade, daha az kaldıysa %50 iade.
+  - Sadece REZERVE durumundaki ve başlangıç tarihi geçmemiş rezervasyonlar iptal edilebiliyor.
+  - Kullanıcı sadece kendi rezervasyonunu iptal edebiliyor.
+  - Rezervasyon modülü tamamlandı (fiyat hesaplama, oluşturma, çakışma kontrolü, listeleme, iptal).

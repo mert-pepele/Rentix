@@ -48,6 +48,8 @@ public class Reservation {
 
     private LocalDateTime createdAt;
 
+    private Double refundAmount;
+
     public Reservation() {
     }
 
@@ -141,5 +143,13 @@ public class Reservation {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Double getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(Double refundAmount) {
+        this.refundAmount = refundAmount;
     }
 }

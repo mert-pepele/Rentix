@@ -185,3 +185,10 @@ button.danger {
 .filter-buttons button {
     margin-top: 0;
 }
+
+.note {
+    background: #fef9e7;
+    border-left: 4px solid #f1c40f;
+    padding: 8px 12px;
+    font-size: 14px;
+}

@@ -6,6 +6,8 @@
     <div class="nav-left">
         <a th:href="@{/}" class="brand">Rentix</a>
         <a th:href="@{/araclar}" id="cars-link">Araçlar</a>
+        <a th:href="@{/rezervasyon/listem}" id="my-reservations-link"
+           sec:authorize="hasRole('MUSTERI')">Rezervasyonlarım</a>
     </div>
     <div class="nav-right" sec:authorize="isAuthenticated()">
         <a th:href="@{/panel}" id="panel-link">Panel</a>

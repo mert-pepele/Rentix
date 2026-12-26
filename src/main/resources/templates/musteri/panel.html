@@ -9,7 +9,10 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <div class="container">
     <h1 id="page-title">Müşteri Paneli</h1>
-    <p>Araç arama ve rezervasyonlar burada olacak.</p>
+    <ul class="menu">
+        <li><a th:href="@{/araclar}" id="musteri-cars-link">Araç Ara ve Kirala</a></li>
+        <li><a th:href="@{/rezervasyon/listem}" id="musteri-reservations-link">Rezervasyonlarım</a></li>
+    </ul>
 </div>
 </body>
 </html>

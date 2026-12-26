@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rezervasyonlarım - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Rezervasyonlarım</h1>
+
+    <div th:if="${success}" class="alert success" id="my-reservations-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" id="my-reservations-error" th:text="${error}"></div>
+
+    <p class="note">
+        İptal politikası: Başlangıca 2 gün veya daha fazla varsa ücretin tamamı, daha az kaldıysa yarısı iade edilir.
+    </p>
+
+    <p th:if="${#lists.isEmpty(reservations)}" id="no-reservations">
+        Henüz rezervasyonunuz yok. <a th:href="@{/araclar}">Araçlara göz atın</a>.
+    </p>
+
+    <table class="table" id="my-reservations-table" th:unless="${#lists.isEmpty(reservations)}">
+        <tr>
+            <th>No</th>
+            <th>Araç</th>
+            <th>Tarihler</th>
+            <th>Ekstralar</th>
+            <th>Toplam</th>
+            <th>Durum</th>
+            <th>İade</th>
+            <th>İşlem</th>
+        </tr>
+        <tr th:each="r : ${reservations}" th:id="'reservation-row-' + ${r.id}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.car.brand} + ' ' + ${r.car.model}"></td>
+            <td th:text="${#temporals.format(r.startDate, 'dd.MM.yyyy')} + ' - ' + ${#temporals.format(r.endDate, 'dd.MM.yyyy')}"></td>
+            <td>
+                <span th:if="${r.fullInsurance}">Tam sigorta </span>
+                <span th:if="${r.childSeat}">Çocuk koltuğu</span>
+                <span th:unless="${r.fullInsurance or r.childSeat}">-</span>
+            </td>
+            <td th:text="${#numbers.formatDecimal(r.totalPrice, 1, 2)} + ' TL'"></td>
+            <td th:text="${r.status}" th:id="'reservation-status-' + ${r.id}"></td>
+            <td th:text="${r.refundAmount != null} ? ${#numbers.formatDecimal(r.refundAmount, 1, 2)} + ' TL' : '-'"></td>
+            <td>
+                <form th:if="${r.status.name() == 'REZERVE'}"
+                      th:action="@{/rezervasyon/{id}/iptal(id=${r.id})}" method="post" class="inline-form">
+                    <button type="submit" class="danger" th:id="'cancel-button-' + ${r.id}"
+                            onclick="return confirm('Rezervasyon iptal edilsin mi?')">İptal Et</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
