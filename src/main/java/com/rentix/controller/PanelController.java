@@ -16,11 +16,6 @@ public class PanelController {
         return "admin/panel";
     }
 
-    @GetMapping("/personel")
-    public String personelPanel() {
-        return "personel/panel";
-    }
-
     @GetMapping("/musteri")
     public String musteriPanel() {
         return "musteri/panel";

@@ -67,3 +67,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Sadece REZERVE durumundaki ve başlangıç tarihi geçmemiş rezervasyonlar iptal edilebiliyor.
   - Kullanıcı sadece kendi rezervasyonunu iptal edebiliyor.
   - Rezervasyon modülü tamamlandı (fiyat hesaplama, oluşturma, çakışma kontrolü, listeleme, iptal).
+- [x] Adım 12: Personel teslim ve iade işlemleri
+  - Personel panelinde teslim edilecek (REZERVE) ve iade beklenen (AKTIF) rezervasyonlar listeleniyor.
+  - Teslimde rezervasyon AKTIF, araç KIRADA oluyor ve aracın kilometresi kaydediliyor.
+  - İadede dönüş kilometresi giriliyor, rezervasyon TAMAMLANDI ve araç tekrar MUSAIT oluyor.
+  - Kurallar: başlangıç tarihinden önce teslim yok, bakımdaki/kiradaki araç teslim edilemez, iade km'si teslim km'sinden küçük olamaz.

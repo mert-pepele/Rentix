@@ -16,6 +16,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByCarIdAndStatusInOrderByStartDate(Long carId, Collection<ReservationStatus> statuses);
 
+    List<Reservation> findByStatusOrderByStartDate(ReservationStatus status);
+
     boolean existsByCarId(Long carId);
 
     @Query("select count(r) from Reservation r where r.car.id = :carId and r.status in :statuses "

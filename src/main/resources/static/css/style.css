@@ -192,3 +192,9 @@ button.danger {
     padding: 8px 12px;
     font-size: 14px;
 }
+
+.small-input {
+    width: 110px;
+    margin-top: 0;
+    margin-right: 5px;
+}

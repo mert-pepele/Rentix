@@ -50,6 +50,14 @@ public class Reservation {
 
     private Double refundAmount;
 
+    private Integer pickupMileage;
+
+    private Integer returnMileage;
+
+    private LocalDate actualReturnDate;
+
+    private Double lateFee;
+
     public Reservation() {
     }
 
@@ -151,5 +159,37 @@ public class Reservation {
 
     public void setRefundAmount(Double refundAmount) {
         this.refundAmount = refundAmount;
+    }
+
+    public Integer getPickupMileage() {
+        return pickupMileage;
+    }
+
+    public void setPickupMileage(Integer pickupMileage) {
+        this.pickupMileage = pickupMileage;
+    }
+
+    public Integer getReturnMileage() {
+        return returnMileage;
+    }
+
+    public void setReturnMileage(Integer returnMileage) {
+        this.returnMileage = returnMileage;
+    }
+
+    public LocalDate getActualReturnDate() {
+        return actualReturnDate;
+    }
+
+    public void setActualReturnDate(LocalDate actualReturnDate) {
+        this.actualReturnDate = actualReturnDate;
+    }
+
+    public Double getLateFee() {
+        return lateFee;
+    }
+
+    public void setLateFee(Double lateFee) {
+        this.lateFee = lateFee;
     }
 }

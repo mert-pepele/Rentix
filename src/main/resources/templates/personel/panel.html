@@ -9,7 +9,63 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <div class="container">
     <h1 id="page-title">Personel Paneli</h1>
-    <p>Araç teslim ve iade işlemleri burada olacak.</p>
+    <p>Bugün: <b id="today" th:text="${#temporals.format(today, 'dd.MM.yyyy')}"></b></p>
+
+    <div th:if="${success}" class="alert success" id="personel-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" id="personel-error" th:text="${error}"></div>
+
+    <h2>Teslim Edilecekler</h2>
+    <p th:if="${#lists.isEmpty(pickups)}" id="no-pickups">Teslim edilecek araç yok.</p>
+    <table class="table" id="pickups-table" th:unless="${#lists.isEmpty(pickups)}">
+        <tr>
+            <th>No</th>
+            <th>Müşteri</th>
+            <th>Araç</th>
+            <th>Plaka</th>
+            <th>Tarihler</th>
+            <th>İşlem</th>
+        </tr>
+        <tr th:each="r : ${pickups}" th:id="'pickup-row-' + ${r.id}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.customer.fullName}"></td>
+            <td th:text="${r.car.brand} + ' ' + ${r.car.model}"></td>
+            <td th:text="${r.car.plate}"></td>
+            <td th:text="${#temporals.format(r.startDate, 'dd.MM.yyyy')} + ' - ' + ${#temporals.format(r.endDate, 'dd.MM.yyyy')}"></td>
+            <td>
+                <form th:action="@{/personel/teslim/{id}(id=${r.id})}" method="post" class="inline-form">
+                    <button type="submit" th:id="'pickup-button-' + ${r.id}">Teslim Et</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <h2>İade Beklenenler</h2>
+    <p th:if="${#lists.isEmpty(returns)}" id="no-returns">İade beklenen araç yok.</p>
+    <table class="table" id="returns-table" th:unless="${#lists.isEmpty(returns)}">
+        <tr>
+            <th>No</th>
+            <th>Müşteri</th>
+            <th>Araç</th>
+            <th>Bitiş Tarihi</th>
+            <th>Teslim Km</th>
+            <th>İade</th>
+        </tr>
+        <tr th:each="r : ${returns}" th:id="'return-row-' + ${r.id}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.customer.fullName}"></td>
+            <td th:text="${r.car.brand} + ' ' + ${r.car.model} + ' (' + ${r.car.plate} + ')'"></td>
+            <td th:text="${#temporals.format(r.endDate, 'dd.MM.yyyy')}"></td>
+            <td th:text="${r.pickupMileage}"></td>
+            <td>
+                <form th:action="@{/personel/iade/{id}(id=${r.id})}" method="post" class="inline-form">
+                    <input type="number" name="returnMileage" class="small-input"
+                           th:id="'return-mileage-' + ${r.id}" th:min="${r.pickupMileage}"
+                           th:value="${r.pickupMileage}" required>
+                    <button type="submit" th:id="'return-button-' + ${r.id}">İade Al</button>
+                </form>
+            </td>
+        </tr>
+    </table>
 </div>
 </body>
 </html>
