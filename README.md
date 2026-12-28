@@ -72,3 +72,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Teslimde rezervasyon AKTIF, araç KIRADA oluyor ve aracın kilometresi kaydediliyor.
   - İadede dönüş kilometresi giriliyor, rezervasyon TAMAMLANDI ve araç tekrar MUSAIT oluyor.
   - Kurallar: başlangıç tarihinden önce teslim yok, bakımdaki/kiradaki araç teslim edilemez, iade km'si teslim km'sinden küçük olamaz.
+- [x] Adım 13: Geç teslim cezası ve admin raporu
+  - Geç teslimde geciken her gün için günlük fiyatın 1,5 katı ceza hesaplanıyor.
+  - Personel panelinde gecikmiş iadeler işaretleniyor, müşteri cezayı kendi listesinde görüyor.
+  - Admin rapor sayfası eklendi: araç durumları, doluluk oranı, rezervasyon durumları, toplam gelir, en çok kiralanan 3 araç.
+  - Teslim/İade modülü tamamlandı (personel ekranı, teslim, iade, geç teslim cezası, rapor).
+  - Uygulama tarafı tamamlandı: 4 modül, 20 özellik.

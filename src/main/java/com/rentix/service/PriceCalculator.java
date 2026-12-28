@@ -12,6 +12,7 @@ public class PriceCalculator {
     public static final int MAX_DAYS = 30;
     public static final double INSURANCE_PER_DAY = 250;
     public static final double CHILD_SEAT_PER_DAY = 100;
+    public static final double LATE_FEE_RATE = 1.5;
 
     public long calculateDays(LocalDate startDate, LocalDate endDate) {
         if (startDate == null || endDate == null) {
@@ -65,6 +66,16 @@ public class PriceCalculator {
         double totalPrice = round(basePrice - discountAmount + extrasPrice);
 
         return new PriceDetail(days, round(basePrice), rate, discountAmount, extrasPrice, totalPrice);
+    }
+
+    public long calculateLateDays(LocalDate endDate, LocalDate returnDate) {
+        long lateDays = ChronoUnit.DAYS.between(endDate, returnDate);
+        return Math.max(lateDays, 0);
+    }
+
+    public double calculateLateFee(double dailyPrice, LocalDate endDate, LocalDate returnDate) {
+        long lateDays = calculateLateDays(endDate, returnDate);
+        return round(dailyPrice * lateDays * LATE_FEE_RATE);
     }
 
     private double round(double value) {

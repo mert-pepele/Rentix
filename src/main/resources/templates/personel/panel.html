@@ -40,6 +40,7 @@
     </table>
 
     <h2>İade Beklenenler</h2>
+    <p class="note">Geç teslimde geciken her gün için günlük fiyatın 1,5 katı ceza uygulanır.</p>
     <p th:if="${#lists.isEmpty(returns)}" id="no-returns">İade beklenen araç yok.</p>
     <table class="table" id="returns-table" th:unless="${#lists.isEmpty(returns)}">
         <tr>
@@ -54,7 +55,10 @@
             <td th:text="${r.id}"></td>
             <td th:text="${r.customer.fullName}"></td>
             <td th:text="${r.car.brand} + ' ' + ${r.car.model} + ' (' + ${r.car.plate} + ')'"></td>
-            <td th:text="${#temporals.format(r.endDate, 'dd.MM.yyyy')}"></td>
+            <td>
+                <span th:text="${#temporals.format(r.endDate, 'dd.MM.yyyy')}"></span>
+                <span th:if="${today.isAfter(r.endDate)}" class="badge red" th:id="'late-badge-' + ${r.id}">GECİKMİŞ</span>
+            </td>
             <td th:text="${r.pickupMileage}"></td>
             <td>
                 <form th:action="@{/personel/iade/{id}(id=${r.id})}" method="post" class="inline-form">

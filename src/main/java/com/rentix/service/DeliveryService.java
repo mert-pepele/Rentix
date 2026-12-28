@@ -17,10 +17,13 @@ public class DeliveryService {
 
     private final ReservationRepository reservationRepository;
     private final CarRepository carRepository;
+    private final PriceCalculator priceCalculator;
 
-    public DeliveryService(ReservationRepository reservationRepository, CarRepository carRepository) {
+    public DeliveryService(ReservationRepository reservationRepository, CarRepository carRepository,
+                           PriceCalculator priceCalculator) {
         this.reservationRepository = reservationRepository;
         this.carRepository = carRepository;
+        this.priceCalculator = priceCalculator;
     }
 
     public List<Reservation> findWaitingForPickup() {
@@ -77,8 +80,11 @@ public class DeliveryService {
         }
 
         Car car = reservation.getCar();
+        double lateFee = priceCalculator.calculateLateFee(car.getDailyPrice(), reservation.getEndDate(), returnDate);
+
         reservation.setReturnMileage(returnMileage);
         reservation.setActualReturnDate(returnDate);
+        reservation.setLateFee(lateFee);
         reservation.setStatus(ReservationStatus.TAMAMLANDI);
         car.setMileage(returnMileage);
         car.setStatus(CarStatus.MUSAIT);

@@ -15,6 +15,7 @@
 
     <p class="note">
         İptal politikası: Başlangıca 2 gün veya daha fazla varsa ücretin tamamı, daha az kaldıysa yarısı iade edilir.
+        Geç teslimde geciken her gün için günlük fiyatın 1,5 katı ceza uygulanır.
     </p>
 
     <p th:if="${#lists.isEmpty(reservations)}" id="no-reservations">
@@ -30,6 +31,7 @@
             <th>Toplam</th>
             <th>Durum</th>
             <th>İade</th>
+            <th>Ceza</th>
             <th>İşlem</th>
         </tr>
         <tr th:each="r : ${reservations}" th:id="'reservation-row-' + ${r.id}">
@@ -44,6 +46,8 @@
             <td th:text="${#numbers.formatDecimal(r.totalPrice, 1, 2)} + ' TL'"></td>
             <td th:text="${r.status}" th:id="'reservation-status-' + ${r.id}"></td>
             <td th:text="${r.refundAmount != null} ? ${#numbers.formatDecimal(r.refundAmount, 1, 2)} + ' TL' : '-'"></td>
+            <td th:text="${r.lateFee != null and r.lateFee > 0} ? ${#numbers.formatDecimal(r.lateFee, 1, 2)} + ' TL' : '-'"
+                th:id="'reservation-late-fee-' + ${r.id}"></td>
             <td>
                 <form th:if="${r.status.name() == 'REZERVE'}"
                       th:action="@{/rezervasyon/{id}/iptal(id=${r.id})}" method="post" class="inline-form">

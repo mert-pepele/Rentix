@@ -49,8 +49,11 @@ public class PersonelController {
                             RedirectAttributes redirectAttributes) {
         try {
             Reservation reservation = deliveryService.returnCar(id, returnMileage, LocalDate.now());
-            redirectAttributes.addFlashAttribute("success",
-                    "Araç iade alındı. Rezervasyon no: " + reservation.getId());
+            String message = "Araç iade alındı. Rezervasyon no: " + reservation.getId();
+            if (reservation.getLateFee() > 0) {
+                message += ". Geç teslim cezası: " + reservation.getLateFee() + " TL";
+            }
+            redirectAttributes.addFlashAttribute("success", message);
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

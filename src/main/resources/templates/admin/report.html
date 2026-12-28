@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapor - Rentix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container">
+    <h1 id="page-title">Rapor</h1>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-value" id="stat-total-cars" th:text="${summary.totalCars}"></span>
+            <span class="stat-label">Toplam Araç</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="stat-occupancy" th:text="'%' + ${summary.occupancyRate}"></span>
+            <span class="stat-label">Doluluk Oranı</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="stat-reservations" th:text="${summary.totalReservations}"></span>
+            <span class="stat-label">Toplam Rezervasyon</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" id="stat-revenue"
+                  th:text="${#numbers.formatDecimal(summary.totalRevenue, 1, 2)} + ' TL'"></span>
+            <span class="stat-label">Toplam Gelir</span>
+        </div>
+    </div>
+
+    <h2>Araç Durumları</h2>
+    <table class="table" id="car-status-table">
+        <tr><th>Müsait</th><td id="stat-available" th:text="${summary.availableCars}"></td></tr>
+        <tr><th>Kirada</th><td id="stat-rented" th:text="${summary.rentedCars}"></td></tr>
+        <tr><th>Bakımda</th><td id="stat-maintenance" th:text="${summary.maintenanceCars}"></td></tr>
+    </table>
+
+    <h2>Rezervasyon Durumları</h2>
+    <table class="table" id="reservation-status-table">
+        <tr th:each="e : ${summary.reservationsByStatus}">
+            <th th:text="${e.key}"></th>
+            <td th:text="${e.value}" th:id="'stat-status-' + ${e.key}"></td>
+        </tr>
+    </table>
+
+    <h2>En Çok Kiralanan Araçlar</h2>
+    <p th:if="${#lists.isEmpty(summary.topCars)}" id="no-top-cars">Henüz kiralama yok.</p>
+    <table class="table" id="top-cars-table" th:unless="${#lists.isEmpty(summary.topCars)}">
+        <tr>
+            <th>Araç</th>
+            <th>Kiralama Sayısı</th>
+        </tr>
+        <tr th:each="t : ${summary.topCars}">
+            <td th:text="${t.carName}"></td>
+            <td th:text="${t.count}"></td>
+        </tr>
+    </table>
+
+    <p class="note">
+        Gelir: tamamlanan rezervasyonlarda ücret + geç teslim cezası, iptal edilenlerde iade edilmeyen kısım.
+    </p>
+</div>
+</body>
+</html>
