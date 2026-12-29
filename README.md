@@ -78,3 +78,10 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Admin rapor sayfası eklendi: araç durumları, doluluk oranı, rezervasyon durumları, toplam gelir, en çok kiralanan 3 araç.
   - Teslim/İade modülü tamamlandı (personel ekranı, teslim, iade, geç teslim cezası, rapor).
   - Uygulama tarafı tamamlandı: 4 modül, 20 özellik.
+- [x] Adım 14: Unit testler
+  - JUnit 5 ve Mockito ile servis katmanı için unit testler yazıldı.
+  - Test sınıfları: PriceCalculatorTest, UserServiceTest, CarServiceTest, ReservationServiceTest, DeliveryServiceTest, ReportServiceTest.
+  - Repository'ler Mockito ile mock'landı, testler veritabanı kullanmıyor.
+  - Sınır değerler test edildi: indirim günleri (6/7, 13/14), en fazla 30 gün, 21 yaş, 2 yıllık ehliyet, iptalde 2 gün kuralı.
+  - Testler sabit bir tarihle çalışıyor, hangi gün çalıştırılırsa çalıştırılsın aynı sonucu veriyor.
+  - Mockito, Java 25 uyarısı vermemesi için surefire'da javaagent olarak yükleniyor.
