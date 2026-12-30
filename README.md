@@ -85,3 +85,11 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Sınır değerler test edildi: indirim günleri (6/7, 13/14), en fazla 30 gün, 21 yaş, 2 yıllık ehliyet, iptalde 2 gün kuralı.
   - Testler sabit bir tarihle çalışıyor, hangi gün çalıştırılırsa çalıştırılsın aynı sonucu veriyor.
   - Mockito, Java 25 uyarısı vermemesi için surefire'da javaagent olarak yükleniyor.
+- [x] Adım 15: Integration testler
+  - @SpringBootTest ile gerçek Spring uygulaması ve bellek içi H2 veritabanı üzerinde testler yazıldı.
+  - ReservationRepositoryIT: çakışma sorgusu gerçek veritabanında test edildi (uç uca gelen tarihler, iptal edilen rezervasyonlar).
+  - ReservationFlowIT: rezervasyon → teslim → geç iade → rapor akışı baştan sona test edildi.
+  - SecurityIT: MockMvc ile giriş, rol bazlı erişim, dondurulmuş kullanıcı ve CSRF koruması test edildi.
+  - ReservationWebIT: web formundan rezervasyon, çakışma hatası ve başkasının rezervasyonunu iptal edememe (IDOR) test edildi.
+  - Her test @Transactional ile sonunda geri alınıyor, testler birbirini etkilemiyor.
+  - Unit testler surefire (mvn test), integration testler failsafe (mvn verify) ile çalışıyor.
