@@ -107,3 +107,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Jenkins her 2 dakikada bir GitHub'ı kontrol ediyor (Poll SCM), yeni commit gelince pipeline otomatik başlıyor.
   - Her test aşamasının sonuçları Jenkins'te JUnit raporu olarak gösteriliyor.
   - Bir aşama başarısız olursa sonraki aşamalar çalışmıyor.
+- [x] Adım 18: Yerel deploy
+  - Jenkinsfile'a Deploy aşaması eklendi: Build → Unit Test → Integration Test → E2E Test → Deploy.
+  - Bütün testler geçerse jar dosyası Jenkins'e arşivleniyor ve scripts/deploy.sh ile yerel bilgisayarda 9090 portunda çalıştırılıyor.
+  - Deploy betiği önce eski uygulamayı durduruyor, sonra yenisini başlatıp ana sayfadan 200 cevabı gelene kadar bekliyor.
+  - Herhangi bir aşama başarısız olursa deploy yapılmıyor.

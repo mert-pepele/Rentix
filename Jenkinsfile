@@ -55,14 +55,21 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy') {
+            steps {
+                archiveArtifacts artifacts: 'target/rentix-1.0-SNAPSHOT.jar', fingerprint: true
+                sh 'bash scripts/deploy.sh'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Tüm aşamalar başarılı.'
+            echo 'Tüm aşamalar başarılı. Uygulama http://localhost:9090 adresinde çalışıyor.'
         }
         failure {
-            echo 'Pipeline başarısız oldu. Hatalı aşamadan sonraki aşamalar çalıştırılmadı.'
+            echo 'Pipeline başarısız oldu. Hatalı aşamadan sonraki aşamalar çalıştırılmadı, deploy yapılmadı.'
         }
     }
 }
