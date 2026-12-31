@@ -36,7 +36,7 @@ public class PriceCalculator {
         if (days >= 14) {
             return 0.15;
         }
-        if (days > 7) {
+        if (days >= 7) {
             return 0.10;
         }
         return 0;
