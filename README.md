@@ -112,3 +112,4 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Bütün testler geçerse jar dosyası Jenkins'e arşivleniyor ve scripts/deploy.sh ile yerel bilgisayarda 9090 portunda çalıştırılıyor.
   - Deploy betiği önce eski uygulamayı durduruyor, sonra yenisini başlatıp ana sayfadan 200 cevabı gelene kadar bekliyor.
   - Herhangi bir aşama başarısız olursa deploy yapılmıyor.
+  - Başarısız pipeline senaryosu denendi: hatalı kod commit'lendiğinde Unit Test aşaması kırıldı, sonraki aşamalar ve deploy çalışmadı. Hata git revert ile geri alındı.
