@@ -19,7 +19,7 @@ pipeline {
             steps {
                 sh 'java -version'
                 sh 'mvn -v'
-                sh 'mvn -B clean package -DskipTests'
+                sh 'mvn -B clean package -DskipUnitTests=true'
             }
         }
 
