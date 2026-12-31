@@ -102,3 +102,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - StaffFlowE2E: müşteri rezervasyonu → personel teslimi → iade → araç tekrar müsait.
   - Çalıştırma: mvn verify -Dit.test='*E2E'
   - Chrome'u görerek çalıştırma: mvn verify -Dit.test='*E2E' -Dheadless=false -DslowMotion=700
+- [x] Adım 17: Jenkins pipeline
+  - Jenkinsfile eklendi: Build → Unit Test → Integration Test → E2E Test.
+  - Jenkins her 2 dakikada bir GitHub'ı kontrol ediyor (Poll SCM), yeni commit gelince pipeline otomatik başlıyor.
+  - Her test aşamasının sonuçları Jenkins'te JUnit raporu olarak gösteriliyor.
+  - Bir aşama başarısız olursa sonraki aşamalar çalışmıyor.
