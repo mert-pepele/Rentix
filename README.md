@@ -93,3 +93,12 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - ReservationWebIT: web formundan rezervasyon, çakışma hatası ve başkasının rezervasyonunu iptal edememe (IDOR) test edildi.
   - Her test @Transactional ile sonunda geri alınıyor, testler birbirini etkilemiyor.
   - Unit testler surefire (mvn test), integration testler failsafe (mvn verify) ile çalışıyor.
+- [x] Adım 16: Selenium E2E testleri
+  - Selenium ve headless Chrome ile uçtan uca testler yazıldı (*E2E.java).
+  - Uygulama testte rastgele bir portta gerçekten başlatılıyor, ayrı bir bellek içi veritabanı kullanılıyor.
+  - LoginE2E: giriş, yanlış şifre, çıkış, role göre menü, yetkisiz sayfa.
+  - CustomerFlowE2E: kayıt → giriş → araç arama → fiyat hesaplama → rezervasyon → iptal (onay penceresi dahil).
+  - AdminCarE2E: araç ekleme ve silme (onay penceresi dahil), hatalı fiyat uyarısı.
+  - StaffFlowE2E: müşteri rezervasyonu → personel teslimi → iade → araç tekrar müsait.
+  - Çalıştırma: mvn verify -Dit.test='*E2E'
+  - Chrome'u görerek çalıştırma: mvn verify -Dit.test='*E2E' -Dheadless=false -DslowMotion=700
