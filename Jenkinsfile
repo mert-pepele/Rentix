@@ -78,6 +78,22 @@ pipeline {
             }
         }
 
+        stage('AI Security Test') {
+            options {
+                timeout(time: 10, unit: 'MINUTES')
+            }
+            steps {
+                sh 'curl -sf http://localhost:11434/api/tags > /dev/null || { echo "Ollama çalışmıyor. Ollama uygulamasını açın."; exit 1; }'
+                sh 'mvn -B verify -DskipUnitTests=true -Dit.test=SecurityTestAgent -Dollama.model=$OLLAMA_MODEL'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'target/failsafe-reports/TEST-*SecurityTestAgent.xml'
+                    archiveArtifacts artifacts: 'target/ai-agent/guvenlik/*.md', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Deploy') {
             steps {
                 archiveArtifacts artifacts: 'target/rentix-1.0-SNAPSHOT.jar', fingerprint: true

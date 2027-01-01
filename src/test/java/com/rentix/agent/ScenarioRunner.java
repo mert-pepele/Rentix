@@ -65,6 +65,7 @@ public class ScenarioRunner {
             URI finalUri = response.uri();
             scenario.actualStatus = response.statusCode();
             scenario.actualUrl = finalUri.getPath() + (finalUri.getQuery() == null ? "" : "?" + finalUri.getQuery());
+            scenario.body = response.body();
             scenario.pageText = toText(response.body());
 
             boolean statusOk = scenario.actualStatus == scenario.expectedStatus;

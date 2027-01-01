@@ -135,3 +135,9 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Her LLM çağrısına süre ve token sınırı kondu. Bir deneme başarısız olursa o alan bir kez daha, elenme nedenleri söylenerek deneniyor.
   - Ajanın senaryo çalıştırıcısı istekleri tarayıcı gibi (Accept: text/html) gönderiyor. Önceden hata sayfaları HTML yerine JSON olarak geliyordu.
   - Rapor (report.md) ve bütün promptlar ile LLM yanıtları (llm-log.md) her build'de Jenkins'e arşivleniyor.
+- [x] Adım 22: Güvenlik Test Ajanı (bonus)
+  - SecurityTestAgent eklendi. LLM XSS ve SQL enjeksiyonu girdileri üretiyor, ajan bunları 4 noktada deniyor: arama kutusu (yansıyan XSS), kayıt formu + admin kullanıcı listesi (saklanan XSS), giriş formu ve arama kutusu (SQL enjeksiyonu).
+  - Sonucun güvenli olup olmadığına kod karar veriyor: 500 hatası olmamalı, girdi sayfada kaçışsız görünmemeli, girdi ile giriş yapılamamalı. Açık bulunursa aşama kırılır ve deploy yapılmaz.
+  - LLM ayrıca yapılandırma dosyalarını (application.properties, SecurityConfig, DataInitializer) inceleyip güvenlik risklerini raporluyor. Bu kısım öneri niteliğinde, pipeline'ı etkilemiyor.
+  - Jenkinsfile'a AI Agent Test ile Deploy arasına AI Security Test aşaması eklendi.
+  - İlk çalıştırmada 16 saldırı denemesinin hepsi güvenli çıktı. Yapılandırma incelemesi H2 konsolunun deploy edilen uygulamada herkese açık olduğunu YÜKSEK risk olarak buldu (docs/ai-raporlar/guvenlik-ilk-rapor.md).

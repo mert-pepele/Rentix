@@ -19,6 +19,7 @@ public class AgentScenario {
     public int actualStatus;
     public String actualUrl = "";
     public String pageText = "";
+    public String body = "";
     public boolean passed;
     public boolean verified;
     public String error = "";
