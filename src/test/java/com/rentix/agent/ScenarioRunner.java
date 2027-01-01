@@ -52,7 +52,10 @@ public class ScenarioRunner {
 
             if (scenario.method.equals("GET")) {
                 String query = params.isEmpty() ? "" : "?" + encode(params);
-                HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + scenario.path + query)).GET().build();
+                HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + scenario.path + query))
+                        .header("Accept", "text/html")
+                        .GET()
+                        .build();
                 response = client.send(request, HttpResponse.BodyHandlers.ofString());
             } else {
                 params.put("_csrf", csrfToken(client));
@@ -87,7 +90,10 @@ public class ScenarioRunner {
     }
 
     private String csrfToken(HttpClient client) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/login")).GET().build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/login"))
+                .header("Accept", "text/html")
+                .GET()
+                .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         Matcher matcher = CSRF.matcher(response.body());
         if (!matcher.find()) {
@@ -98,6 +104,7 @@ public class ScenarioRunner {
 
     private HttpResponse<String> post(HttpClient client, String path, Map<String, String> form) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .header("Accept", "text/html")
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(encode(form)))
                 .build();

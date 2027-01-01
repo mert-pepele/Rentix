@@ -126,3 +126,12 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Ajanın senaryosu incelenirken araç detayındaki fiyat hesabının geçmiş tarihi kabul ettiği görüldü.
   - Araç detay sayfası artık geçmiş tarih için fiyat hesaplamıyor ve "Geçmiş bir tarih için rezervasyon yapılamaz." mesajını gösteriyor.
   - ReservationWebIT'e geçmiş ve gelecek tarih için iki integration testi eklendi.
+- [x] Adım 21: AI ajanının iyileştirilmesi ve Jenkins'e AI Agent Test aşaması
+  - Jenkinsfile'a E2E Test ile Deploy arasına AI Agent Test aşaması eklendi: Build → Unit Test → Integration Test → E2E Test → AI Agent Test → Deploy.
+  - Ajan artık 4 alan için (KAYIT, REZERVASYON, FILTRE, ERISIM) ayrı ayrı 2'şer senaryo istiyor. Küçük model (qwen2.5:3b) tek büyük görevde senaryoları tek konuya yığıyor ve yanlış beklentileri kopyalıyordu.
+  - LLM'in beklentileri kontrol ediliyor: tekrar eden senaryolar ve geçersiz adresler eleniyor, erişim kurallarıyla çelişen beklentiler gereksinimlerdeki erişim tablosuna göre düzeltiliyor, beklenen metin sadece "Sayfa mesajları" listesinden olabiliyor.
+  - Beklentisi erişim kurallarından gelen senaryo kalırsa HATA: AI aşaması kırılır, deploy yapılmaz.
+  - Beklentisini LLM'in yazdığı senaryo kalırsa BULGU: build sarı (UNSTABLE) olur, deploy devam eder, senaryo raporda incelenmek üzere işaretlenir.
+  - Her LLM çağrısına süre ve token sınırı kondu. Bir deneme başarısız olursa o alan bir kez daha, elenme nedenleri söylenerek deneniyor.
+  - Ajanın senaryo çalıştırıcısı istekleri tarayıcı gibi (Accept: text/html) gönderiyor. Önceden hata sayfaları HTML yerine JSON olarak geliyordu.
+  - Rapor (report.md) ve bütün promptlar ile LLM yanıtları (llm-log.md) her build'de Jenkins'e arşivleniyor.

@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,12 +30,55 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GeneralTestAgent {
 
     private static final Set<String> ROLES = Set.of("ANONIM", "MUSTERI", "PERSONEL", "ADMIN");
-    private static final Set<String> GET_PATHS = Set.of("/", "/araclar", "/login", "/register", "/panel", "/profil",
-            "/admin", "/admin/users", "/admin/cars", "/admin/rapor", "/personel", "/musteri", "/rezervasyon/listem");
-    private static final Set<String> POST_PATHS = Set.of("/register", "/rezervasyon");
     private static final Set<Integer> STATUSES = Set.of(200, 403, 404);
+    private static final int MAX_ATTEMPTS = 2;
+    private static final int PER_AREA = 2;
+    private static final String NO_ACCESS = "Bu sayfaya erişim yetkiniz yok.";
+    private static final Set<String> LOGGED_IN = Set.of("MUSTERI", "PERSONEL", "ADMIN");
+    private static final Map<String, Set<String>> ALLOWED_ROLES = Map.of(
+            "/panel", LOGGED_IN,
+            "/profil", LOGGED_IN,
+            "/admin", Set.of("ADMIN"),
+            "/admin/users", Set.of("ADMIN"),
+            "/admin/cars", Set.of("ADMIN"),
+            "/admin/rapor", Set.of("ADMIN"),
+            "/personel", Set.of("ADMIN", "PERSONEL"),
+            "/musteri", Set.of("MUSTERI"),
+            "/rezervasyon/listem", Set.of("MUSTERI"),
+            "/rezervasyon", Set.of("MUSTERI")
+    );
+    private static final List<Area> AREAS = List.of(
+            new Area("KAYIT",
+                    "POST /register ile kayıt kurallarını dene: yaş sınırı, ehliyet süresi, şifre uzunluğu, şifre tekrarı, boş alanlar.",
+                    Set.of("POST /register"),
+                    """
+                    {"id":"1","title":"Ehliyeti 1 yıllık olan kullanıcı kayıt olamaz","reason":"Mevcut testler 1 yıllık ehliyetle web formundan kaydı denemiyor","role":"ANONIM","method":"POST","path":"/register","params":{"fullName":"Deneme Kullanici","email":"deneme@rentix.com","username":"deneme1","password":"123456","passwordConfirm":"123456","birthDate":"TODAY-9000","licenseDate":"TODAY-365"},"expectedStatus":200,"expectedText":"Ehliyetiniz en az 2 yıllık olmalı."}"""),
+            new Area("REZERVASYON",
+                    "GET /araclar/{id} (startDate, endDate, fullInsurance, childSeat) veya MUSTERI rolüyle POST /rezervasyon "
+                            + "(carId, startDate, endDate) ile tarih ve fiyat kurallarını dene: gün sayısı sınırları, geçmiş tarih, "
+                            + "bitişin başlangıçtan önce olması, bakımdaki araç (id 6).",
+                    Set.of("GET /araclar/{id}", "POST /rezervasyon"),
+                    """
+                    {"id":"1","title":"31 günlük kiralama için fiyat hesaplanmaz","reason":"Mevcut testler 30 gün sınırını araç detay sayfasında denemiyor","role":"MUSTERI","method":"GET","path":"/araclar/2","params":{"startDate":"TODAY+1","endDate":"TODAY+32"},"expectedStatus":200,"expectedText":"En fazla 30 günlük kiralama yapılabilir."}"""),
+            new Area("FILTRE",
+                    "GET /araclar filtrelerini dene: keyword, category, transmission, fuelType, minPrice, maxPrice, onlyAvailable.",
+                    Set.of("GET /araclar"),
+                    """
+                    {"id":"1","title":"Negatif en düşük fiyat ile arama yapılamaz","reason":"Mevcut testler negatif fiyatı web sayfasında denemiyor","role":"ANONIM","method":"GET","path":"/araclar","params":{"minPrice":"-100"},"expectedStatus":200,"expectedText":"Fiyat negatif olamaz."}"""),
+            new Area("ERISIM",
+                    "Korumalı sayfalara farklı rollerle girmeyi dene: /panel, /profil, /admin, /admin/users, /admin/cars, "
+                            + "/admin/rapor, /personel, /musteri, /rezervasyon/listem. Yetkisi olmayan giriş yapmış kullanıcı 403 alır, "
+                            + "ANONIM kullanıcı giriş sayfasına yönlendirilir (200, \"Giriş Yap\").",
+                    Set.of("GET /panel", "GET /profil", "GET /admin", "GET /admin/users", "GET /admin/cars",
+                            "GET /admin/rapor", "GET /personel", "GET /musteri", "GET /rezervasyon/listem"),
+                    """
+                    {"id":"1","title":"Müşteri admin raporunu açamaz","reason":"Mevcut testler müşterinin rapor sayfasına erişimini denemiyor","role":"MUSTERI","method":"GET","path":"/admin/rapor","params":{},"expectedStatus":403,"expectedText":"Bu sayfaya erişim yetkiniz yok."}""")
+    );
     private static final Pattern TEST_METHOD =
             Pattern.compile("@(?:Test|ParameterizedTest)\\b[\\s\\S]*?\\bvoid\\s+(\\w+)\\s*\\(");
+
+    private record Area(String name, String task, Set<String> paths, String example) {
+    }
 
     @LocalServerPort
     private int port;
@@ -47,25 +91,49 @@ class GeneralTestAgent {
         String ollamaUrl = System.getProperty("ollama.url", "http://localhost:11434");
         LocalDate today = LocalDate.now();
 
-        AgentLog log = new AgentLog(Path.of("target", "ai-agent"));
+        Path outputDir = Path.of("target", "ai-agent");
+        AgentLog log = new AgentLog(outputDir);
+        Files.deleteIfExists(outputDir.resolve("UNSTABLE"));
         OllamaClient llm = new OllamaClient(ollamaUrl, model, log);
 
         String requirements = Files.readString(Path.of("docs", "requirements.md"));
         List<String> existingTests = collectExistingTests(Path.of("src", "test", "java"));
         System.out.println("[AI-AGENT] Mevcut test sayısı: " + existingTests.size());
 
+        List<String> pageMessages = pageMessages(requirements);
+        String commonPrompt = commonPrompt(requirements, existingTests, today);
         List<AgentScenario> scenarios = new ArrayList<>();
         List<String> rejected = new ArrayList<>();
+        Set<String> seenRequests = new HashSet<>();
 
         try {
-            for (int attempt = 1; attempt <= 3 && scenarios.size() < 3; attempt++) {
-                scenarios.clear();
-                rejected.clear();
-                String answer = llm.generate("Senaryo üretimi (deneme " + attempt + ")",
-                        scenarioPrompt(requirements, existingTests, today), true);
-                parseScenarios(answer, requirements, scenarios, rejected);
-                System.out.println("[AI-AGENT] Deneme " + attempt + ": " + scenarios.size()
-                        + " geçerli, " + rejected.size() + " elenen senaryo");
+            for (Area area : AREAS) {
+                String feedback = "";
+                for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                    List<AgentScenario> found = new ArrayList<>();
+                    List<String> areaRejected = new ArrayList<>();
+                    try {
+                        String answer = llm.generate("Senaryo üretimi: " + area.name() + " (deneme " + attempt + ")",
+                                commonPrompt + areaPrompt(area, feedback), true);
+                        parseScenarios(answer, area, pageMessages, seenRequests, found, areaRejected);
+                    } catch (Exception e) {
+                        areaRejected.add(area.name() + " deneme " + attempt + " başarısız oldu: "
+                                + e.getClass().getSimpleName() + " " + e.getMessage());
+                    }
+
+                    for (String reason : areaRejected) {
+                        System.out.println("[AI-AGENT]   Elendi: " + reason);
+                    }
+                    System.out.println("[AI-AGENT] " + area.name() + " (deneme " + attempt + "): "
+                            + found.size() + " geçerli, " + areaRejected.size() + " elenen senaryo");
+
+                    scenarios.addAll(found);
+                    rejected.addAll(areaRejected);
+                    if (!found.isEmpty()) {
+                        break;
+                    }
+                    feedback = feedbackText(areaRejected);
+                }
             }
 
             assertTrue(scenarios.size() >= 3,
@@ -74,8 +142,7 @@ class GeneralTestAgent {
             ScenarioRunner runner = new ScenarioRunner("http://127.0.0.1:" + port, today);
             for (AgentScenario scenario : scenarios) {
                 runner.run(scenario);
-                System.out.println("[AI-AGENT] " + (scenario.passed ? "GEÇTİ " : "KALDI ")
-                        + scenario.id + " - " + scenario.title);
+                System.out.println("[AI-AGENT] " + scenario.result() + " " + scenario.id + " - " + scenario.title);
                 if (!scenario.passed) {
                     scenario.analysis = llm.generate("Hata analizi: " + scenario.id,
                             analysisPrompt(requirements, scenario), false);
@@ -88,11 +155,19 @@ class GeneralTestAgent {
             log.writeLlmLog();
         }
 
-        long failed = scenarios.stream().filter(s -> !s.passed).count();
+        long errors = scenarios.stream().filter(s -> !s.passed && s.verified).count();
+        long findings = scenarios.stream().filter(s -> !s.passed && !s.verified).count();
         System.out.println("[AI-AGENT] Toplam: " + scenarios.size() + ", geçen: "
-                + (scenarios.size() - failed) + ", kalan: " + failed);
+                + (scenarios.size() - errors - findings) + ", hata: " + errors + ", bulgu: " + findings);
         System.out.println("[AI-AGENT] Rapor: target/ai-agent/report.md");
-        assertEquals(0, failed, "AI test ajanı " + failed + " başarısız senaryo buldu. Rapor: target/ai-agent/report.md");
+
+        if (findings > 0) {
+            log.write("UNSTABLE", findings + " senaryo incelenmeli. Rapor: report.md\n");
+            System.out.println("[AI-AGENT] UYARI: LLM beklentisiyle yazılmış " + findings
+                    + " senaryo kaldı. Bunlar pipeline'ı durdurmaz, raporda incelenmeli.");
+        }
+        assertEquals(0, errors, "AI test ajanı erişim kurallarıyla doğrulanmış " + errors
+                + " senaryoda hata buldu. Rapor: target/ai-agent/report.md");
     }
 
     private List<String> collectExistingTests(Path root) throws IOException {
@@ -112,10 +187,10 @@ class GeneralTestAgent {
         return names;
     }
 
-    private String scenarioPrompt(String requirements, List<String> existingTests, LocalDate today) {
+    private String commonPrompt(String requirements, List<String> existingTests, LocalDate today) {
         return """
-                Sen bir yazılım test uzmanısın. Görevin, gereksinimleri aşağıda verilen "Rentix" araç kiralama \
-                web uygulaması için MEVCUT TESTLERİN KAPSAMADIĞI durumları bulmak ve bunlar için yeni test senaryoları üretmek.
+                Sen bir yazılım test uzmanısın. "Rentix" araç kiralama web uygulaması için MEVCUT TESTLERİN \
+                KAPSAMADIĞI durumları bulup yeni test senaryoları üreteceksin.
 
                 Bugünün tarihi: %s
 
@@ -125,29 +200,36 @@ class GeneralTestAgent {
                 === MEVCUT TESTLER (%d adet) ===
                 %s
 
-                === GÖREV ===
-                Mevcut testlerde olmayan 8 yeni test senaryosu üret. Senaryoların dağılımı şöyle olsun:
-                - 2 senaryo: POST /register ile kayıt kuralları (yaş, ehliyet, şifre, kullanıcı adı sınır değerleri).
-                - 2 senaryo: POST /rezervasyon veya GET /araclar/{id} ile rezervasyon ve fiyat kuralları (gün sayısı, tarih, bakımdaki araç).
-                - 1 senaryo: GET /araclar filtreleri (fiyat aralığı, kategori).
-                - 3 senaryo: farklı rollerle erişim kontrolü.
-
-                Kurallar:
-                - Sadece gereksinimlerde geçen adresleri kullan.
+                === GENEL KURALLAR ===
                 - role: ANONIM, MUSTERI, PERSONEL veya ADMIN olmalı.
-                - method: GET veya POST olmalı. POST sadece /register ve /rezervasyon için kullanılabilir.
-                - Araç detayı için path "/araclar/3" gibi olmalı.
-                - Tarih parametrelerine gerçek tarih yazma. TODAY, TODAY+5, TODAY-2 gibi ifadeler kullan.
+                - Tarihlere gerçek tarih yazma. TODAY, TODAY+5, TODAY-2 gibi ifadeler kullan.
                 - expectedStatus: 200, 403 veya 404 olmalı.
-                - ANONIM kullanıcı korumalı bir sayfaya girerse 403 almaz, giriş sayfasına yönlendirilir: expectedStatus 200, expectedText "Giriş Yap".
-                - Giriş yapmış ama yetkisi olmayan kullanıcı için: expectedStatus 403, expectedText "Bu sayfaya erişim yetkiniz yok.".
-                - Form hatalarında sayfa 200 döner ve hata mesajı gösterilir.
+                - Form ve filtre hatalarında sayfa 200 döner ve hata mesajı gösterilir.
                 - expectedText: "Sayfa mesajları" listesindeki metinlerden biri ya da boş ("") olmalı.
                 - reason: Bu senaryonun mevcut testlerde neden olmadığını kısaca açıkla.
-                - Cevabın SADECE aşağıdaki biçimde JSON olsun, başka bir şey yazma.
+                - İki senaryo birbirinden farklı durumları denemeli.
 
-                {"scenarios":[{"id":"S1","title":"Müşteri admin raporunu açamaz","reason":"Mevcut testler müşterinin rapor sayfasına erişimini denemiyor","role":"MUSTERI","method":"GET","path":"/admin/rapor","params":{},"expectedStatus":403,"expectedText":"Bu sayfaya erişim yetkiniz yok."}]}
                 """.formatted(today, requirements, existingTests.size(), String.join("\n", existingTests));
+    }
+
+    private String areaPrompt(Area area, String feedback) {
+        return """
+                === GÖREV: %s ===
+                %s
+                Sadece şu adresleri kullan: %s
+                Bu alan için %d yeni test senaryosu üret.
+                %s
+                Cevabın SADECE aşağıdaki biçimde JSON olsun, başka bir şey yazma. Örnek:
+                {"scenarios":[%s]}
+                """.formatted(area.name(), area.task(), area.paths(), PER_AREA, feedback, area.example());
+    }
+
+    private String feedbackText(List<String> rejected) {
+        StringBuilder text = new StringBuilder("Önceki cevabındaki senaryolar şu nedenlerle elendi, bunları tekrarlama:\n");
+        for (String reason : rejected) {
+            text.append("- ").append(reason).append("\n");
+        }
+        return text.toString();
     }
 
     private String analysisPrompt(String requirements, AgentScenario scenario) {
@@ -171,26 +253,31 @@ class GeneralTestAgent {
     }
 
     private String summaryPrompt(List<AgentScenario> scenarios) {
+        long passed = scenarios.stream().filter(s -> s.passed).count();
         StringBuilder lines = new StringBuilder();
         for (AgentScenario s : scenarios) {
-            lines.append("- ").append(s.passed ? "GEÇTİ" : "KALDI").append(": ").append(s.title)
+            lines.append("- ").append(s.result()).append(": ").append(s.title)
                     .append(" (").append(s.role).append(", ").append(s.request()).append(")\n");
         }
         return """
                 Aşağıda Rentix araç kiralama uygulaması için bir AI test ajanının ürettiği ve çalıştırdığı \
-                test senaryolarının sonuçları var. Sonuçları 4-5 cümleyle Türkçe özetle. Hangi alanların \
-                test edildiğini, bulunan sorunları ve uygulama için önerini yaz.
+                test senaryolarının sonuçları var. Toplam %d senaryo, %d tanesi geçti. Bu sayıları değiştirme.
+                HATA: erişim kurallarıyla doğrulanmış bir beklenti karşılanmadı. \
+                BULGU: LLM'in yazdığı bir beklenti karşılanmadı, beklentinin kendisi yanlış olabilir.
+                Sonuçları 4-5 cümleyle Türkçe özetle. Hangi alanların test edildiğini, HATA ve BULGU varsa \
+                hangileri olduğunu ve uygulama için önerini yaz.
 
                 %s
-                """.formatted(lines);
+                """.formatted(scenarios.size(), passed, lines);
     }
 
-    private void parseScenarios(String answer, String requirements, List<AgentScenario> scenarios, List<String> rejected) {
+    private void parseScenarios(String answer, Area area, List<String> pageMessages, Set<String> seenRequests,
+                                List<AgentScenario> found, List<String> rejected) {
         JsonNode root;
         try {
             root = mapper.readTree(answer);
         } catch (Exception e) {
-            rejected.add("Yanıt JSON olarak okunamadı: " + e.getMessage());
+            rejected.add(area.name() + ": yanıt JSON olarak okunamadı");
             return;
         }
 
@@ -198,7 +285,7 @@ class GeneralTestAgent {
         for (JsonNode node : root.path("scenarios")) {
             index++;
             AgentScenario s = new AgentScenario();
-            s.id = node.path("id").asText("S" + index);
+            s.id = area.name() + "-" + index;
             s.title = node.path("title").asText("");
             s.reason = node.path("reason").asText("");
             s.role = node.path("role").asText("").toUpperCase(Locale.ROOT);
@@ -211,19 +298,53 @@ class GeneralTestAgent {
             s.expectedText = node.path("expectedText").asText("");
 
             moveQueryToParams(s);
+            checkExpectedText(s, pageMessages);
 
-            if (!s.expectedText.isBlank() && !requirements.contains(s.expectedText)) {
-                s.note = "Beklenen metin gereksinimlerde yok, sadece durum kodu kontrol edildi: \"" + s.expectedText + "\"";
-                s.expectedText = "";
+            String requestKey = s.role + " " + pathKey(s) + " " + s.params;
+            String problem = validate(s, area);
+            if (problem == null && seenRequests.contains(requestKey)) {
+                problem = "önceki bir senaryonun aynı isteği tekrar edilmiş";
+            }
+            if (problem == null && found.size() >= PER_AREA) {
+                problem = "bu alan için en fazla " + PER_AREA + " senaryo alınıyor";
             }
 
-            String problem = validate(s);
             if (problem == null) {
-                scenarios.add(s);
+                applyAccessRule(s);
+                seenRequests.add(requestKey);
+                found.add(s);
             } else {
                 rejected.add(s.id + " (" + s.title + "): " + problem);
             }
         }
+    }
+
+    private List<String> pageMessages(String requirements) {
+        List<String> messages = new ArrayList<>();
+        boolean inSection = false;
+        for (String line : requirements.split("\n")) {
+            if (line.startsWith("## ")) {
+                inSection = line.startsWith("## Sayfa mesajları");
+            } else if (inSection && line.startsWith("- ")) {
+                messages.add(line.substring(2).trim());
+            }
+        }
+        return messages;
+    }
+
+    private void checkExpectedText(AgentScenario s, List<String> pageMessages) {
+        if (s.expectedText.isBlank()) {
+            return;
+        }
+        String text = s.expectedText.trim().toLowerCase(Locale.ROOT);
+        for (String message : pageMessages) {
+            if (text.contains(message.toLowerCase(Locale.ROOT))) {
+                s.expectedText = message;
+                return;
+            }
+        }
+        addNote(s, "Beklenen metin sayfa mesajlarında yok, sadece durum kodu kontrol edildi: \"" + s.expectedText + "\"");
+        s.expectedText = "";
     }
 
     private void moveQueryToParams(AgentScenario s) {
@@ -241,25 +362,57 @@ class GeneralTestAgent {
         }
     }
 
-    private String validate(AgentScenario s) {
+    private String pathKey(AgentScenario s) {
+        String path = s.path.matches("/araclar/\\d+") ? "/araclar/{id}" : s.path;
+        return s.method + " " + path;
+    }
+
+    private String validate(AgentScenario s, Area area) {
         if (!ROLES.contains(s.role)) {
             return "geçersiz rol: " + s.role;
         }
         if (!STATUSES.contains(s.expectedStatus)) {
             return "geçersiz beklenen durum kodu: " + s.expectedStatus;
         }
-        if (s.method.equals("GET")) {
-            if (!GET_PATHS.contains(s.path) && !s.path.matches("/araclar/\\d+")) {
-                return "izin verilmeyen adres: " + s.path;
-            }
-        } else if (s.method.equals("POST")) {
-            if (!POST_PATHS.contains(s.path)) {
-                return "izin verilmeyen POST adresi: " + s.path;
-            }
-        } else {
-            return "geçersiz HTTP metodu: " + s.method;
+        if (s.path.contains("{")) {
+            return "adreste {id} yerine gerçek bir araç numarası yazılmalı";
+        }
+        if (!area.paths().contains(pathKey(s))) {
+            return "bu alan için izin verilmeyen adres: " + pathKey(s);
         }
         return null;
+    }
+
+    private void applyAccessRule(AgentScenario s) {
+        Set<String> allowed = ALLOWED_ROLES.get(s.path);
+        boolean protectedPage = allowed != null;
+        boolean forbidden = protectedPage && !s.role.equals("ANONIM") && !allowed.contains(s.role);
+        boolean toLogin = protectedPage && s.role.equals("ANONIM");
+        boolean corrected = false;
+
+        if (forbidden && (s.expectedStatus != 403 || !s.expectedText.equals(NO_ACCESS))) {
+            corrected = correct(s, 403, NO_ACCESS);
+        } else if (toLogin && (s.expectedStatus != 200 || !s.expectedText.equals("Giriş Yap"))) {
+            corrected = correct(s, 200, "Giriş Yap");
+        } else if (!forbidden && !toLogin && s.expectedStatus == 403) {
+            corrected = correct(s, 200, s.expectedText.equals(NO_ACCESS) ? "" : s.expectedText);
+        }
+
+        boolean textFromRule = s.expectedText.isBlank() || s.expectedText.equals(NO_ACCESS)
+                || s.expectedText.equals("Giriş Yap");
+        s.verified = (protectedPage || corrected) && textFromRule;
+    }
+
+    private boolean correct(AgentScenario s, int status, String text) {
+        addNote(s, "Beklenti erişim kurallarına göre düzeltildi: " + s.expected() + " yerine "
+                + status + (text.isBlank() ? "" : " + \"" + text + "\""));
+        s.expectedStatus = status;
+        s.expectedText = text;
+        return true;
+    }
+
+    private void addNote(AgentScenario s, String note) {
+        s.note = s.note.isBlank() ? note : s.note + " / " + note;
     }
 
     private String buildReport(String model, LocalDate today, int existingTestCount, List<AgentScenario> scenarios,
@@ -271,21 +424,28 @@ class GeneralTestAgent {
         r.append("- Tarih: ").append(today).append("\n");
         r.append("- Model: ").append(model).append(" (Ollama, yerel)\n");
         r.append("- İncelenen mevcut test sayısı: ").append(existingTestCount).append("\n");
+        r.append("- Test alanları: ").append(AREAS.stream().map(Area::name).toList()).append("\n");
         r.append("- Üretilen geçerli senaryo: ").append(scenarios.size()).append("\n");
         r.append("- Elenen senaryo: ").append(rejected.size()).append("\n");
-        r.append("- Sonuç: ").append(passed).append(" geçti, ").append(scenarios.size() - passed).append(" kaldı\n\n");
+        r.append("- Sonuç: ").append(passed).append(" geçti, ")
+                .append(scenarios.stream().filter(s -> !s.passed && s.verified).count()).append(" hata, ")
+                .append(scenarios.stream().filter(s -> !s.passed && !s.verified).count()).append(" bulgu\n\n");
+        r.append("> **HATA:** Beklentisi gereksinimlerdeki erişim kurallarından gelen senaryo kaldı. AI aşaması kırılır, deploy yapılmaz.  \n");
+        r.append("> **BULGU:** Beklentisini LLM'in yazdığı senaryo kaldı. Beklentinin kendisi yanlış olabilir. ")
+                .append("Build sarı (UNSTABLE) olur, senaryo insan tarafından incelenmelidir.\n\n");
 
         r.append("## Senaryolar\n\n");
-        r.append("| # | Senaryo | Rol | İstek | Beklenen | Gerçekleşen | Sonuç |\n");
-        r.append("|---|---|---|---|---|---|---|\n");
+        r.append("| # | Senaryo | Rol | İstek | Beklenen | Beklenti kaynağı | Gerçekleşen | Sonuç |\n");
+        r.append("|---|---|---|---|---|---|---|---|\n");
         for (AgentScenario s : scenarios) {
             r.append("| ").append(s.id)
                     .append(" | ").append(cell(s.title))
                     .append(" | ").append(s.role)
                     .append(" | ").append(cell(s.request()))
                     .append(" | ").append(cell(s.expected()))
+                    .append(" | ").append(s.source())
                     .append(" | ").append(cell(s.actual()))
-                    .append(" | ").append(s.passed ? "✅" : "❌")
+                    .append(" | ").append(s.passed ? "✅" : s.verified ? "❌ HATA" : "⚠️ BULGU")
                     .append(" |\n");
         }
 
@@ -301,7 +461,7 @@ class GeneralTestAgent {
             r.append("\n## Hata Analizleri\n\n");
             for (AgentScenario s : scenarios) {
                 if (!s.passed) {
-                    r.append("### ").append(s.id).append(" - ").append(s.title).append("\n\n");
+                    r.append("### ").append(s.result()).append(": ").append(s.id).append(" - ").append(s.title).append("\n\n");
                     r.append(s.analysis).append("\n\n");
                 }
             }

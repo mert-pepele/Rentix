@@ -20,6 +20,7 @@ public class AgentScenario {
     public String actualUrl = "";
     public String pageText = "";
     public boolean passed;
+    public boolean verified;
     public String error = "";
     public String analysis = "";
 
@@ -29,6 +30,17 @@ public class AgentScenario {
 
     public String expected() {
         return expectedStatus + (expectedText.isBlank() ? "" : " + \"" + expectedText + "\"");
+    }
+
+    public String source() {
+        return verified ? "Erişim kuralı" : "LLM";
+    }
+
+    public String result() {
+        if (passed) {
+            return "GEÇTİ";
+        }
+        return verified ? "HATA" : "BULGU";
     }
 
     public String actual() {

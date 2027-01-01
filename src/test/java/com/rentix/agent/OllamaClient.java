@@ -39,9 +39,10 @@ public class OllamaClient {
         options.put("temperature", 0);
         options.put("seed", 42);
         options.put("num_ctx", 8192);
+        options.put("num_predict", 2048);
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/api/generate"))
-                .timeout(Duration.ofMinutes(5))
+                .timeout(Duration.ofMinutes(3))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
                 .build();
