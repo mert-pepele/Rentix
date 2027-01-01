@@ -113,4 +113,16 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Deploy betiği önce eski uygulamayı durduruyor, sonra yenisini başlatıp ana sayfadan 200 cevabı gelene kadar bekliyor.
   - Herhangi bir aşama başarısız olursa deploy yapılmıyor.
   - Başarısız pipeline senaryosu denendi: hatalı kod commit'lendiğinde Unit Test aşaması kırıldı, sonraki aşamalar ve deploy çalışmadı. Hata git revert ile geri alındı.
-19. Ollama (qwen2.5:3b) ile genel AI test ajanı eklendi. Ajan gereksinimleri ve mevcut testleri okuyup yeni senaryolar üretiyor, çalıştırıyor ve rapor yazıyor. İlk çalıştırmada araç detayındaki fiyat hesabının geçmiş tarihi kabul ettiğini buldu (docs/ai-raporlar).
+- [x] Adım 19: Genel AI test ajanı
+  - Ollama ile yerel olarak çalışan qwen2.5:3b modeli kullanan bir AI test ajanı eklendi (src/test/java/com/rentix/agent).
+  - Ajan docs/requirements.md'deki gereksinimleri ve mevcut testlerin adlarını okuyup LLM'den mevcut testlerde olmayan senaryolar istiyor.
+  - Kurallara uymayan senaryolar (geçersiz adres, rol, durum kodu) çalıştırılmadan eleniyor.
+  - Senaryolar ayrı bir bellek içi veritabanıyla başlatılan uygulamada gerçek HTTP istekleriyle çalıştırılıyor.
+  - Kalan senaryolar için LLM'den hata analizi, sonunda da sonuç özeti isteniyor.
+  - Rapor target/ai-agent/report.md'ye, bütün promptlar ve yanıtlar target/ai-agent/llm-log.md'ye yazılıyor.
+  - Çalıştırma: mvn verify -DskipUnitTests=true -Dit.test=GeneralTestAgent
+  - İlk çalıştırmada ajan, geçmiş tarihle araç detay sayfasının test edilmediğini işaret etti (docs/ai-raporlar).
+- [x] Adım 20: AI ajanının işaret ettiği hatanın düzeltilmesi
+  - Ajanın senaryosu incelenirken araç detayındaki fiyat hesabının geçmiş tarihi kabul ettiği görüldü.
+  - Araç detay sayfası artık geçmiş tarih için fiyat hesaplamıyor ve "Geçmiş bir tarih için rezervasyon yapılamaz." mesajını gösteriyor.
+  - ReservationWebIT'e geçmiş ve gelecek tarih için iki integration testi eklendi.

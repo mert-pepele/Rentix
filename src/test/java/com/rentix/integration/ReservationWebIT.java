@@ -23,12 +23,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -91,6 +93,30 @@ class ReservationWebIT {
                         .param("endDate", reservationStart.plusDays(2).toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("reservationError", "Araç seçilen tarihlerde dolu."));
+    }
+
+    @Test
+    void carDetailWithPastDateShowsError() throws Exception {
+        LocalDate today = LocalDate.now();
+
+        mockMvc.perform(get("/araclar/" + car.getId())
+                        .param("startDate", today.minusDays(2).toString())
+                        .param("endDate", today.plusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeDoesNotExist("price"))
+                .andExpect(content().string(containsString("Geçmiş bir tarih için rezervasyon yapılamaz.")));
+    }
+
+    @Test
+    void carDetailWithFutureDateShowsPrice() throws Exception {
+        LocalDate today = LocalDate.now();
+
+        mockMvc.perform(get("/araclar/" + car.getId())
+                        .param("startDate", today.plusDays(1).toString())
+                        .param("endDate", today.plusDays(3).toString()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("price"))
+                .andExpect(content().string(not(containsString("Geçmiş bir tarih için rezervasyon yapılamaz."))));
     }
 
     @Test

@@ -65,7 +65,9 @@ public class CarController {
         model.addAttribute("childSeat", childSeat);
         model.addAttribute("busyReservations", reservationService.findActiveByCar(id));
 
-        if (startDate != null || endDate != null) {
+        if (startDate != null && startDate.isBefore(LocalDate.now())) {
+            model.addAttribute("error", "Geçmiş bir tarih için rezervasyon yapılamaz.");
+        } else if (startDate != null || endDate != null) {
             try {
                 model.addAttribute("price", priceCalculator.calculate(
                         car.getDailyPrice(), startDate, endDate, fullInsurance, childSeat));
