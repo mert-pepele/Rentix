@@ -113,3 +113,4 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - Deploy betiği önce eski uygulamayı durduruyor, sonra yenisini başlatıp ana sayfadan 200 cevabı gelene kadar bekliyor.
   - Herhangi bir aşama başarısız olursa deploy yapılmıyor.
   - Başarısız pipeline senaryosu denendi: hatalı kod commit'lendiğinde Unit Test aşaması kırıldı, sonraki aşamalar ve deploy çalışmadı. Hata git revert ile geri alındı.
+19. Ollama (qwen2.5:3b) ile genel AI test ajanı eklendi. Ajan gereksinimleri ve mevcut testleri okuyup yeni senaryolar üretiyor, çalıştırıyor ve rapor yazıyor. İlk çalıştırmada araç detayındaki fiyat hesabının geçmiş tarihi kabul ettiğini buldu (docs/ai-raporlar).
