@@ -123,4 +123,18 @@ class SecurityIT {
         mockMvc.perform(post("/rezervasyon").param("carId", "1"))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void anonymousUserCannotOpenH2Console() throws Exception {
+        mockMvc.perform(get("/h2-console"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    @WithMockUser(roles = "MUSTERI")
+    void customerCannotOpenH2Console() throws Exception {
+        mockMvc.perform(get("/h2-console"))
+                .andExpect(status().isForbidden());
+    }
 }

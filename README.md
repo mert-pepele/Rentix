@@ -141,3 +141,8 @@ Müşterilerin araç arayıp kiralayabildiği, personelin teslim ve iade işleml
   - LLM ayrıca yapılandırma dosyalarını (application.properties, SecurityConfig, DataInitializer) inceleyip güvenlik risklerini raporluyor. Bu kısım öneri niteliğinde, pipeline'ı etkilemiyor.
   - Jenkinsfile'a AI Agent Test ile Deploy arasına AI Security Test aşaması eklendi.
   - İlk çalıştırmada 16 saldırı denemesinin hepsi güvenli çıktı. Yapılandırma incelemesi H2 konsolunun deploy edilen uygulamada herkese açık olduğunu YÜKSEK risk olarak buldu (docs/ai-raporlar/guvenlik-ilk-rapor.md).
+- [x] Adım 23: Güvenlik ajanının bulduğu riskin düzeltilmesi
+  - Güvenlik ajanı H2 veritabanı konsolunun deploy edilen uygulamada giriş yapmadan açılabildiğini buldu.
+  - Önce SecurityIT'e iki test eklendi ve testlerin kaldığı görüldü: giriş yapmamış kullanıcı ve müşteri H2 konsoluna ulaşabiliyordu.
+  - H2 konsolu varsayılan olarak kapatıldı (spring.h2.console.enabled=false) ve SecurityConfig'te sadece ADMIN'e açıldı. Testler geçti.
+  - Geliştirme sırasında konsolu açmak için: mvn spring-boot:run -Dspring-boot.run.arguments=--spring.h2.console.enabled=true
